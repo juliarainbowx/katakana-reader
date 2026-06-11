@@ -38,6 +38,38 @@ Keyboard: Space/Enter reveals hidden answers, 1-4 picks, Enter advances.
 Miss attribution is per-word: a wrong answer credits a miss to *every* character in the
 word; weak characters surface statistically over many answers.
 
+## Decisions & why
+
+- **No typing anywhere.** Yulia explicitly said typing-based kana methods don't work
+  for her. Answer input is multiple-choice/clicking only — keep it that way.
+- **Hide-answers mode** (menu toggle, off by default) exists because seeing English
+  options lets you guess instead of decoding the kana — she asked for it after the
+  options started influencing her reading. Blur, not removal, so layout doesn't shift.
+- **Dark mode is the default** (hardcoded `class="dark"` in index.html); light theme
+  vars exist in index.css but there's no toggle yet.
+- Word dataset is 531 entries, all kana and all English meanings verified unique
+  (duplicate meanings would break multiple choice — re-check if adding words).
+- QuestionCard advances by **remount via `key={question.word.kana}`** — state resets
+  (revealed/picked) come free; don't add manual reset logic.
+
+## Gotchas
+
+- `@vitejs/plugin-react` v6 requires **Vite 8** — that's why Vite was upgraded from 6.
+- `npx shadcn add <component>` here wrote ONLY the component files: it did **not**
+  generate `src/lib/utils.ts`, the theme CSS in `src/index.css`, or install
+  clsx/tailwind-merge/cva/lucide — those were added by hand. Verify after future adds.
+- shadcn components import from the consolidated `radix-ui` package (not
+  `@radix-ui/react-*`).
+- Custom theme tokens: `--color-success` and `--font-kana` (Hiragino) are defined in
+  `src/index.css` `@theme inline` — used as `bg-success`, `font-kana`.
+- No test framework. Verification = `npm run build` (strict tsc) + manual browser
+  check. No Playwright installed; UI changes have not been screenshot-verified.
+
+## Repo
+
+Private GitHub: https://github.com/juliarainbowx/katakana-reader (gh CLI authed as
+juliarainbowx). Single `main` branch, push directly.
+
 ## Future ideas (not in v1)
 
 - Confusable-pair drill rounds (シ/ツ, ソ/ン, ク/ケ/タ, ワ/ウ/フ)
