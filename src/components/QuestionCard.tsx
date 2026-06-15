@@ -79,7 +79,7 @@ export function QuestionCard({ question, hideAnswers, onAnswered }: Props) {
                     'bg-destructive text-white disabled:opacity-100',
                 )}
               >
-                <span className="flex size-5 shrink-0 items-center justify-center rounded bg-black/10 text-xs dark:bg-white/10">
+                <span className="flex size-5 shrink-0 items-center justify-center rounded bg-black/10 text-xs pointer-coarse:hidden dark:bg-white/10">
                   {i + 1}
                 </span>
                 {text}
@@ -92,7 +92,7 @@ export function QuestionCard({ question, hideAnswers, onAnswered }: Props) {
               <Button onClick={() => setRevealed(true)} className="gap-2 shadow-lg">
                 <Eye className="size-4" />
                 Show answers
-                <kbd className="rounded bg-black/15 px-1.5 text-[10px] dark:bg-white/15">space</kbd>
+                <kbd className="rounded bg-black/15 px-1.5 text-[10px] pointer-coarse:hidden dark:bg-white/15">space</kbd>
               </Button>
             </div>
           )}

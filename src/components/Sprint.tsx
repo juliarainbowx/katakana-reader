@@ -70,7 +70,7 @@ export function Sprint({ onExit }: { onExit: () => void }) {
         >
           <RotateCcw className="size-4" /> Run it again
         </Button>
-        <Button variant="ghost" className="gap-1.5 text-muted-foreground" onClick={onExit}>
+        <Button variant="ghost" className="min-h-11 gap-1.5 text-muted-foreground" onClick={onExit}>
           <ArrowLeft className="size-4" /> Menu
         </Button>
       </div>
@@ -80,7 +80,7 @@ export function Sprint({ onExit }: { onExit: () => void }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground" onClick={onExit}>
+        <Button variant="ghost" size="sm" className="min-h-11 gap-1.5 text-muted-foreground" onClick={onExit}>
           <ArrowLeft className="size-4" /> Menu
         </Button>
         <span className="text-xl font-bold tabular-nums text-primary">{score}</span>

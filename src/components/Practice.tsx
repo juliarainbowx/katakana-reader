@@ -40,7 +40,7 @@ export function Practice({ onExit }: { onExit: () => void }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground" onClick={onExit}>
+        <Button variant="ghost" size="sm" className="min-h-11 gap-1.5 text-muted-foreground" onClick={onExit}>
           <ArrowLeft className="size-4" /> Menu
         </Button>
         {score.total > 0 && (
