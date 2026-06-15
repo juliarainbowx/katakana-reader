@@ -1,8 +1,20 @@
 # Deploying to yuliko.net/katakana-reader
 
 This app is configured to be served from the **sub-path** `/katakana-reader/` on
-yuliko.net (a Vercel-hosted site). Deployment is manual: build here, then copy the static
-output into the main site.
+yuliko.net (a Vercel-hosted site).
+
+## Deployment is automatic
+
+**Just push to `main`.** The GitHub Action at `.github/workflows/deploy.yml` builds the
+app and pushes the output into the yuliko-net repo (`public/katakana-reader/`) via an SSH
+deploy key, which triggers a Vercel redeploy. No manual build/copy needed.
+
+- Watch a deploy: `gh run watch --repo juliarainbowx/katakana-reader`
+- Credentials: a write-enabled SSH deploy key (`katakana-reader-ci`) on the yuliko-net
+  repo, with its private half stored as the `YULIKO_NET_DEPLOY_KEY` Actions secret on this
+  repo. The CI commits to yuliko-net as `github-actions[bot]`.
+
+The manual flow below is only a fallback (e.g. if CI is unavailable).
 
 ## Why the sub-path config exists
 
