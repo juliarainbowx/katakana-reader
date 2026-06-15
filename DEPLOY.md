@@ -1,0 +1,75 @@
+# Deploying to yuliko.net/katakana-reader
+
+This app is configured to be served from the **sub-path** `/katakana-reader/` on
+yuliko.net (a Vercel-hosted site). Deployment is manual: build here, then copy the static
+output into the main site.
+
+## Why the sub-path config exists
+
+Vite builds for the root path by default, which references assets from `/`
+(`/assets/...`, `/icon.svg`, …). Served from a sub-path that 404s. Three things make the
+build sub-path-aware:
+
+- `vite.config.ts` sets `base: '/katakana-reader/'` — prefixes all built JS/CSS/asset URLs.
+- `index.html` references public assets via the `%BASE_URL%` placeholder (Vite substitutes
+  the base at build time).
+- `public/manifest.webmanifest` hardcodes `/katakana-reader/` in `start_url`, `scope`, and
+  the icon `src` — files in `public/` are copied verbatim and are NOT rewritten by Vite.
+
+The app navigates via React state (no router / URL routes), so there are **no deep links**
+and **no SPA-fallback rewrites** to configure. `localStorage` keys (`katakana-reader-v1`,
+`katakana-reader-settings-v1`) are origin-scoped and namespaced — they coexist with the
+main site safely.
+
+## Build + deploy steps
+
+1. **Build:**
+
+   ```
+   npm run build
+   ```
+
+   Produces `dist/` with every URL prefixed by `/katakana-reader/`.
+
+2. **Copy** the *contents* of `dist/` into the main yuliko.net Vercel project, inside a
+   `katakana-reader/` folder in whatever directory that project serves as static assets:
+   - Next.js → `public/katakana-reader/`
+   - Astro / plain Vite / static → `public/katakana-reader/` (or the site's static root)
+
+   Target layout:
+
+   ```
+   <main-site>/public/katakana-reader/index.html
+   <main-site>/public/katakana-reader/assets/…
+   <main-site>/public/katakana-reader/icon.svg
+   <main-site>/public/katakana-reader/manifest.webmanifest
+   ```
+
+3. **Redeploy the main site** (git push to its connected repo, or `vercel deploy --prod`).
+
+## Local verification
+
+```
+npm run build
+npm run preview   # serves at http://localhost:5173/katakana-reader/
+```
+
+Open the printed URL and confirm:
+- page renders with no 404s for JS/CSS (Network tab),
+- `manifest.webmanifest` and `icon.svg` return 200,
+- DevTools → Application → Manifest shows `scope`/`start_url` = `/katakana-reader/` with no
+  errors.
+
+`npm run dev` also now serves under `/katakana-reader/` — that's expected.
+
+## Alternative: proxy instead of copying files
+
+Keep this repo as its own Vercel project and add a rewrite in the main site's
+`vercel.json`:
+
+```json
+{ "source": "/katakana-reader/:path*", "destination": "https://<app>.vercel.app/katakana-reader/:path*" }
+```
+
+The base-path config above is still required either way. The copy approach is simpler and
+is the recommended path.
