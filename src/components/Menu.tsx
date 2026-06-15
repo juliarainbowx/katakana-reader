@@ -52,9 +52,6 @@ export function Menu({ onNavigate }: { onNavigate: (s: Screen) => void }) {
           </span>
           <span className="text-xs font-normal opacity-80">60 seconds — how many can you read?</span>
         </Button>
-        <Button size="lg" variant="ghost" className="gap-2" onClick={() => onNavigate('stats')}>
-          <BarChart3 className="size-4" /> Stats
-        </Button>
       </div>
 
       <Card className="w-full max-w-sm">
@@ -78,6 +75,10 @@ export function Menu({ onNavigate }: { onNavigate: (s: Screen) => void }) {
         <Timer className="size-3.5" />
         {WORDS.length} words · {totalAnswered} read so far
       </p>
+
+      <Button size="lg" variant="ghost" className="gap-2" onClick={() => onNavigate('stats')}>
+        <BarChart3 className="size-4" /> Stats
+      </Button>
     </div>
   )
 }
