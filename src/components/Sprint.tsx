@@ -18,6 +18,8 @@ export function Sprint({ onExit }: { onExit: () => void }) {
   const [score, setScore] = useState(0)
   const [secondsLeft, setSecondsLeft] = useState(SPRINT_SECONDS)
   const [finished, setFinished] = useState(false)
+  const [result, setResult] = useState({ best: 0, isNewBest: false })
+  const resultRef = useRef<HTMLHeadingElement>(null)
 
   function nextQuestion(): Question {
     const q = buildQuestion(new Set(recent.current))
@@ -37,7 +39,12 @@ export function Sprint({ onExit }: { onExit: () => void }) {
       setSecondsLeft(Math.max(0, left))
       if (left <= 0) {
         clearInterval(ticker)
+        const previousBest = getSummary().sprintBest
         recordSprintScore(scoreRef.current)
+        setResult({
+          best: Math.max(previousBest, scoreRef.current),
+          isNewBest: scoreRef.current > previousBest,
+        })
         setFinished(true)
       }
     }, 100)
@@ -47,15 +54,36 @@ export function Sprint({ onExit }: { onExit: () => void }) {
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(advanceTimer.current), [])
 
+  useEffect(() => {
+    if (finished) resultRef.current?.focus({ preventScroll: true })
+  }, [finished])
+
   if (finished) {
-    const best = getSummary().sprintBest
     return (
       <div className="flex flex-col items-center gap-4 pt-16 text-center">
-        <h2 className="text-2xl font-bold">Time!</h2>
-        <div className="text-7xl font-bold tabular-nums text-primary">{score}</div>
-        <p className="flex items-center gap-1.5 text-muted-foreground">
-          <Trophy className="size-4" />
-          {score >= best && score > 0 ? 'New best!' : `Best: ${best}`}
+        <h1
+          ref={resultRef}
+          tabIndex={-1}
+          className="text-2xl font-bold outline-none motion-safe:animate-rise motion-reduce:animate-fade"
+        >
+          Time!<span className="sr-only"> You read {score} {score === 1 ? 'word' : 'words'}.</span>
+        </h1>
+        <div
+          className="text-7xl font-bold tabular-nums text-primary motion-safe:animate-rise motion-reduce:animate-fade"
+          style={{ animationDelay: '60ms' }}
+          aria-hidden="true"
+        >
+          {score}
+        </div>
+        <p
+          className="flex items-center gap-1.5 text-muted-foreground motion-safe:animate-rise motion-reduce:animate-fade"
+          style={{ animationDelay: '120ms' }}
+        >
+          <Trophy
+            className={result.isNewBest ? 'size-4 motion-safe:animate-pop' : 'size-4'}
+            style={result.isNewBest ? { animationDelay: '300ms' } : undefined}
+          />
+          {result.isNewBest ? 'New best!' : `Best: ${result.best}`}
         </p>
         <Button
           size="lg"
@@ -79,6 +107,7 @@ export function Sprint({ onExit }: { onExit: () => void }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <h1 className="sr-only">Sprint</h1>
       <div className="flex items-center justify-between">
         <Button variant="ghost" size="sm" className="min-h-11 gap-1.5 text-muted-foreground" onClick={onExit}>
           <ArrowLeft className="size-4" /> Menu

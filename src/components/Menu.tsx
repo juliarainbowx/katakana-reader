@@ -1,17 +1,25 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Eye, EyeOff, Flame, Timer, Zap, BarChart3, BookOpen } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
+import { cn } from '@/lib/utils'
 import { WORDS } from '@/data/words'
 import { loadSettings, saveSettings } from '@/engine/settings'
 import { getSummary } from '@/engine/stats'
 import type { Screen } from '@/App'
 
+const STREAK_SEEN_KEY = 'katakana-reader-streak-seen-v1'
+
 export function Menu({ onNavigate }: { onNavigate: (s: Screen) => void }) {
   const [hideAnswers, setHideAnswers] = useState(() => loadSettings().hideAnswers)
   const { streak, totalAnswered } = getSummary()
+  // Celebrate once: only on the first menu visit after the streak grows.
+  const [streakGrew] = useState(() => streak > Number(localStorage.getItem(STREAK_SEEN_KEY) ?? 0))
+  useEffect(() => {
+    localStorage.setItem(STREAK_SEEN_KEY, String(streak))
+  }, [streak])
 
   function toggleHideAnswers(on: boolean) {
     setHideAnswers(on)
@@ -22,14 +30,20 @@ export function Menu({ onNavigate }: { onNavigate: (s: Screen) => void }) {
     <div className="flex flex-col items-center gap-6 pt-10 text-center">
       <div className="space-y-1">
         <h1 className="text-3xl font-bold tracking-tight">
-          <span className="font-kana text-destructive">ア</span> Katakana Reader
+          <span className="font-kana text-brand">ア</span> Katakana Reader
         </h1>
         <p className="text-muted-foreground">Read real words. Get fast.</p>
       </div>
 
       {streak > 0 && (
-        <Badge variant="secondary" className="gap-1.5 px-3 py-1 text-sm">
-          <Flame className="size-4 text-orange-500" />
+        <Badge
+          variant="secondary"
+          className={cn(
+            'gap-1.5 px-3 py-1 text-sm',
+            streakGrew && 'motion-safe:animate-badge-in motion-reduce:animate-fade',
+          )}
+        >
+          <Flame className={cn('size-4 text-orange-500', streakGrew && 'motion-safe:animate-flame')} />
           {streak}-day streak
         </Badge>
       )}
@@ -56,18 +70,26 @@ export function Menu({ onNavigate }: { onNavigate: (s: Screen) => void }) {
 
       <Card className="w-full max-w-sm">
         <CardContent className="flex items-center gap-3 py-1">
-          {hideAnswers ? (
-            <EyeOff className="size-5 shrink-0 text-muted-foreground" />
-          ) : (
-            <Eye className="size-5 shrink-0 text-muted-foreground" />
-          )}
-          <div className="flex-1 text-left">
-            <p className="text-sm font-medium">Hide answers until ready</p>
-            <p className="text-xs text-muted-foreground">
-              Options stay blurred until you reveal them — read the word first, honestly.
-            </p>
-          </div>
-          <Switch checked={hideAnswers} onCheckedChange={toggleHideAnswers} aria-label="Hide answers until ready" />
+          <label htmlFor="hide-answers" className="flex flex-1 cursor-pointer items-center gap-3 py-2">
+            {hideAnswers ? (
+              <EyeOff className="size-5 shrink-0 text-muted-foreground" />
+            ) : (
+              <Eye className="size-5 shrink-0 text-muted-foreground" />
+            )}
+            <div className="flex-1 text-left">
+              <p className="text-sm font-medium">Hide answers until ready</p>
+              <p id="hide-answers-hint" className="text-xs text-muted-foreground">
+                Options stay blurred until you reveal them.
+              </p>
+            </div>
+          </label>
+          <Switch
+            id="hide-answers"
+            checked={hideAnswers}
+            onCheckedChange={toggleHideAnswers}
+            aria-label="Hide answers until ready"
+            aria-describedby="hide-answers-hint"
+          />
         </CardContent>
       </Card>
 

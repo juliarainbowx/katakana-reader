@@ -13,6 +13,12 @@ export function Practice({ onExit }: { onExit: () => void }) {
   const [question, setQuestion] = useState<Question>(() => nextQuestion())
   const [answered, setAnswered] = useState(false)
   const [score, setScore] = useState({ right: 0, total: 0 })
+  const nextRef = useRef<HTMLButtonElement>(null)
+
+  // Answer buttons switch off once you answer, so hand keyboard focus to Next.
+  useEffect(() => {
+    if (answered) nextRef.current?.focus({ preventScroll: true })
+  }, [answered])
 
   function nextQuestion(): Question {
     const q = buildQuestion(new Set(recent.current))
@@ -39,6 +45,7 @@ export function Practice({ onExit }: { onExit: () => void }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <h1 className="sr-only">Practice</h1>
       <div className="flex items-center justify-between">
         <Button variant="ghost" size="sm" className="min-h-11 gap-1.5 text-muted-foreground" onClick={onExit}>
           <ArrowLeft className="size-4" /> Menu
@@ -60,7 +67,7 @@ export function Practice({ onExit }: { onExit: () => void }) {
         }}
       />
 
-      <Button size="lg" className={answered ? 'mx-auto gap-2 px-10' : 'invisible mx-auto'} onClick={advance}>
+      <Button ref={nextRef} size="lg" className={answered ? 'mx-auto gap-2 px-10' : 'invisible mx-auto'} onClick={advance}>
         Next <ArrowRight className="size-4" />
       </Button>
     </div>
