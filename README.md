@@ -9,24 +9,20 @@
   <a href="https://yuliko.net/katakana-reader/"><strong>Start practicing →</strong></a>
 </p>
 
-## Try a word
+<table>
+  <tr>
+    <th width="33%">Practice</th>
+    <th width="33%">Sprint</th>
+    <th width="33%">Stats</th>
+  </tr>
+  <tr>
+    <td><a href="docs/practice.png"><img src="docs/practice.png" alt="ピーチ (piichi) correctly matched to peach" /></a></td>
+    <td><a href="docs/sprint.png"><img src="docs/sprint.png" alt="Four choices for タコス with 30 seconds left" /></a></td>
+    <td><a href="docs/stats.png"><img src="docs/stats.png" alt="Daily streak, words read, best sprint, and character accuracy grid" /></a></td>
+  </tr>
+</table>
 
-Read **シャツ** aloud, then choose its English meaning.
-
-1. Bed sheet
-2. Shirt
-3. Shower
-4. Shampoo
-
-<details>
-<summary>Check your answer</summary>
-
-**2. Shirt** (*shatsu*). Compare **シャツ** with **シーツ** (*shiitsu*, “bed sheet”).
-Both end in the same **ツ** (*tsu*) you see in the app icon.
-
-</details>
-
-## How to practice
+## How to use
 
 - **Practice** at your own pace. Check the reading in Latin letters (romaji) and the meaning after each answer.
 - **Sprint** gives you 60 seconds to beat your best score. Each correct answer earns one point.
