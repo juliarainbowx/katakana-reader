@@ -5,7 +5,7 @@
 <h1 align="center">Katakana Reader</h1>
 
 <p align="center">
-  Practice reading katakana with 870 everyday Japanese loanwords.<br />
+  Little app to practice reading katakana with 870 everyday Japanese loanwords.<br />
   <a href="https://yuliko.net/katakana-reader/"><strong>Start practicing →</strong></a>
 </p>
 
