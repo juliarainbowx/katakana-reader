@@ -19,7 +19,7 @@ The manual flow below is only a fallback (e.g. if CI is unavailable).
 ## Why the sub-path config exists
 
 Vite builds for the root path by default, which references assets from `/`
-(`/assets/...`, `/icon.svg`, …). Served from a sub-path that 404s. Three things make the
+(`/assets/...`, `/favicon.ico`, …). Served from a sub-path that 404s. Three things make the
 build sub-path-aware:
 
 - `vite.config.ts` sets `base: '/katakana-reader/'` — prefixes all built JS/CSS/asset URLs.
@@ -53,7 +53,11 @@ main site safely.
    ```
    <main-site>/public/katakana-reader/index.html
    <main-site>/public/katakana-reader/assets/…
-   <main-site>/public/katakana-reader/icon.svg
+   <main-site>/public/katakana-reader/favicon.ico
+   <main-site>/public/katakana-reader/apple-touch-icon.png
+   <main-site>/public/katakana-reader/icon-192.png
+   <main-site>/public/katakana-reader/icon-512.png
+   <main-site>/public/katakana-reader/icon-1024.png
    <main-site>/public/katakana-reader/manifest.webmanifest
    ```
 
@@ -68,7 +72,7 @@ npm run preview   # serves at http://localhost:5173/katakana-reader/
 
 Open the printed URL and confirm:
 - page renders with no 404s for JS/CSS (Network tab),
-- `manifest.webmanifest` and `icon.svg` return 200,
+- `manifest.webmanifest`, `favicon.ico`, `apple-touch-icon.png`, and the manifest icons return 200,
 - DevTools → Application → Manifest shows `scope`/`start_url` = `/katakana-reader/` with no
   errors.
 
