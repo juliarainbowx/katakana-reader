@@ -65,3 +65,7 @@ Each katakana spelling and each English meaning must be unique. The app checks b
 
 Before submitting a change, run `npm run build` and try both modes locally.
 Pushes to `main` trigger the [deployment workflow](.github/workflows/deploy.yml).
+
+## License
+
+[MIT](LICENSE)
