@@ -60,7 +60,7 @@ export function Sprint({ onExit }: { onExit: () => void }) {
 
   if (finished) {
     return (
-      <div className="flex flex-col items-center gap-4 pt-16 text-center">
+      <div className="flex flex-col items-center gap-4 pt-16 text-center md:pt-0">
         <h1
           ref={resultRef}
           tabIndex={-1}

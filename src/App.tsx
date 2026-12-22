@@ -35,7 +35,7 @@ export default function App() {
   }, [screen])
 
   return (
-    <main ref={mainRef} className="mx-auto flex min-h-svh max-w-xl flex-col px-4 py-6 [&_h1]:outline-none">
+    <main ref={mainRef} className="mx-auto flex min-h-svh max-w-xl flex-col px-4 py-6 md:justify-center [&_h1]:outline-none">
       {screen === 'menu' && <Menu onNavigate={setScreen} />}
       {screen === 'practice' && <Practice onExit={goMenu} />}
       {screen === 'sprint' && <Sprint onExit={goMenu} />}

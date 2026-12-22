@@ -27,11 +27,16 @@ export function Menu({ onNavigate }: { onNavigate: (s: Screen) => void }) {
   }
 
   return (
-    <div className="flex flex-col items-center gap-6 pt-10 text-center">
+    <div className="flex flex-col items-center gap-6 pt-10 text-center md:pt-0">
       <div className="space-y-1">
-        <h1 className="text-3xl font-bold tracking-tight">
-          <span className="font-kana text-brand">ア</span> Katakana Reader
-        </h1>
+        <img
+          src={`${import.meta.env.BASE_URL}icon-192.png`}
+          alt=""
+          width={72}
+          height={72}
+          className="mx-auto mb-3 size-18 rounded-[22%]"
+        />
+        <h1 className="text-3xl font-bold tracking-tight">Katakana Reader</h1>
         <p className="text-muted-foreground">Read real words. Get fast.</p>
       </div>
 
