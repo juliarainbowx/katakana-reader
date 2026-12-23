@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Eye, EyeOff, Flame, Timer, Zap, BarChart3, BookOpen } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -11,12 +11,16 @@ import { getSummary } from '@/engine/stats'
 import type { Screen } from '@/App'
 
 const STREAK_SEEN_KEY = 'katakana-reader-streak-seen-v1'
+const subscribe = () => () => {}
 
 export function Menu({ onNavigate }: { onNavigate: (s: Screen) => void }) {
-  const [hideAnswers, setHideAnswers] = useState(() => loadSettings().hideAnswers)
+  // Match the static menu during hydration, then show this device's saved data.
+  const ready = useSyncExternalStore(subscribe, () => true, () => false)
+  const [hidden, setHideAnswers] = useState(() => !import.meta.env.SSR && loadSettings().hideAnswers)
+  const hideAnswers = ready && hidden
   const { streak, totalAnswered } = getSummary()
   // Celebrate once: only on the first menu visit after the streak grows.
-  const [streakGrew] = useState(() => streak > Number(localStorage.getItem(STREAK_SEEN_KEY) ?? 0))
+  const [streakGrew] = useState(() => streak > 0 && streak > Number(localStorage.getItem(STREAK_SEEN_KEY) ?? 0))
   useEffect(() => {
     localStorage.setItem(STREAK_SEEN_KEY, String(streak))
   }, [streak])
@@ -40,7 +44,7 @@ export function Menu({ onNavigate }: { onNavigate: (s: Screen) => void }) {
         <p className="text-muted-foreground">Read real words. Get fast.</p>
       </div>
 
-      {streak > 0 && (
+      {ready && streak > 0 && (
         <Badge
           variant="secondary"
           className={cn(
@@ -100,7 +104,7 @@ export function Menu({ onNavigate }: { onNavigate: (s: Screen) => void }) {
 
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Timer className="size-3.5" />
-        {WORDS.length} words · {totalAnswered} read so far
+        {WORDS.length} words · {ready ? totalAnswered : 0} read so far
       </p>
 
       <Button size="lg" variant="ghost" className="gap-2" onClick={() => onNavigate('stats')}>

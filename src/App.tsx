@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Menu } from '@/components/Menu'
+import { ReadingGuide } from '@/components/ReadingGuide'
 import { Practice } from '@/components/Practice'
 import { Sprint } from '@/components/Sprint'
 import { StatsView } from '@/components/StatsView'
@@ -7,7 +8,7 @@ import { StatsView } from '@/components/StatsView'
 export type Screen = 'menu' | 'practice' | 'sprint' | 'stats'
 
 const TITLES: Record<Screen, string> = {
-  menu: 'Katakana Reader',
+  menu: import.meta.env.SSR ? '' : document.title,
   practice: 'Practice · Katakana Reader',
   sprint: 'Sprint · Katakana Reader',
   stats: 'Stats · Katakana Reader',
@@ -35,11 +36,14 @@ export default function App() {
   }, [screen])
 
   return (
-    <main ref={mainRef} className="mx-auto flex min-h-svh max-w-xl flex-col px-4 py-6 md:justify-center [&_h1]:outline-none">
-      {screen === 'menu' && <Menu onNavigate={setScreen} />}
-      {screen === 'practice' && <Practice onExit={goMenu} />}
-      {screen === 'sprint' && <Sprint onExit={goMenu} />}
-      {screen === 'stats' && <StatsView onExit={goMenu} onPractice={() => setScreen('practice')} />}
+    <main ref={mainRef} className="mx-auto max-w-xl px-4 [&_h1]:outline-none">
+      <div className="flex min-h-svh flex-col py-6 md:justify-center">
+        {screen === 'menu' && <Menu onNavigate={setScreen} />}
+        {screen === 'practice' && <Practice onExit={goMenu} />}
+        {screen === 'sprint' && <Sprint onExit={goMenu} />}
+        {screen === 'stats' && <StatsView onExit={goMenu} onPractice={() => setScreen('practice')} />}
+      </div>
+      {screen === 'menu' && <ReadingGuide />}
     </main>
   )
 }

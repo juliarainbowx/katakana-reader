@@ -41,7 +41,8 @@ main site safely.
    npm run build
    ```
 
-   Produces `dist/` with every URL prefixed by `/katakana-reader/`.
+   The `postbuild` step renders the menu and reading guide into `dist/index.html`.
+   Only `dist/` is deployed. The temporary server bundle stays in `.prerender/`.
 
 2. **Copy** the *contents* of `dist/` into the main yuliko.net Vercel project, inside a
    `katakana-reader/` folder in whatever directory that project serves as static assets:
@@ -58,6 +59,7 @@ main site safely.
    <main-site>/public/katakana-reader/icon-192.png
    <main-site>/public/katakana-reader/icon-512.png
    <main-site>/public/katakana-reader/icon-1024.png
+   <main-site>/public/katakana-reader/share.png
    <main-site>/public/katakana-reader/manifest.webmanifest
    ```
 
@@ -71,6 +73,7 @@ npm run preview   # serves at http://localhost:5173/katakana-reader/
 ```
 
 Open the printed URL and confirm:
+- page source contains the menu and reading guide before JavaScript runs,
 - page renders with no 404s for JS/CSS (Network tab),
 - `manifest.webmanifest`, `favicon.ico`, `apple-touch-icon.png`, and the manifest icons return 200,
 - DevTools → Application → Manifest shows `scope`/`start_url` = `/katakana-reader/` with no

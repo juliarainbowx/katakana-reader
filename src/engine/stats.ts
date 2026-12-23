@@ -29,7 +29,7 @@ function load(): SaveData {
   return emptySave()
 }
 
-const data = load()
+const data = import.meta.env.SSR ? emptySave() : load()
 
 function persist() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
