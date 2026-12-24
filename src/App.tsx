@@ -4,17 +4,11 @@ import { ReadingGuide } from '@/components/ReadingGuide'
 import { Practice } from '@/components/Practice'
 import { Sprint } from '@/components/Sprint'
 import { StatsView } from '@/components/StatsView'
+import { pageTitle, type Lesson } from '@/data/lessons'
 
 export type Screen = 'menu' | 'practice' | 'sprint' | 'stats'
 
-const TITLES: Record<Screen, string> = {
-  menu: import.meta.env.SSR ? '' : document.title,
-  practice: 'Practice · Katakana Reader',
-  sprint: 'Sprint · Katakana Reader',
-  stats: 'Stats · Katakana Reader',
-}
-
-export default function App() {
+export default function App({ lesson }: { lesson?: Lesson }) {
   const [screen, setScreen] = useState<Screen>('menu')
   const goMenu = () => setScreen('menu')
   const mainRef = useRef<HTMLElement>(null)
@@ -23,7 +17,8 @@ export default function App() {
   // Screen swaps don't reload the page, so update the title and move focus
   // to the new screen. Practice and Sprint focus their own first answer.
   useEffect(() => {
-    document.title = TITLES[screen]
+    const mode = { menu: '', practice: 'Practice', sprint: 'Sprint', stats: 'Stats' }[screen]
+    document.title = mode ? `${mode} · ${lesson?.label ?? 'Katakana Reader'}` : pageTitle(lesson)
     if (firstRender.current) {
       firstRender.current = false
       return
@@ -33,17 +28,17 @@ export default function App() {
       heading?.setAttribute('tabindex', '-1')
       heading?.focus({ preventScroll: true })
     }
-  }, [screen])
+  }, [screen, lesson])
 
   return (
     <main ref={mainRef} className="mx-auto max-w-xl px-4 [&_h1]:outline-none">
       <div className="flex min-h-svh flex-col py-6 md:justify-center">
-        {screen === 'menu' && <Menu onNavigate={setScreen} />}
-        {screen === 'practice' && <Practice onExit={goMenu} />}
-        {screen === 'sprint' && <Sprint onExit={goMenu} />}
-        {screen === 'stats' && <StatsView onExit={goMenu} onPractice={() => setScreen('practice')} />}
+        {screen === 'menu' && <Menu lesson={lesson} onNavigate={setScreen} />}
+        {screen === 'practice' && <Practice lesson={lesson} onExit={goMenu} />}
+        {screen === 'sprint' && <Sprint lesson={lesson} onExit={goMenu} />}
+        {screen === 'stats' && <StatsView lesson={lesson} onExit={goMenu} onPractice={() => setScreen('practice')} />}
       </div>
-      {screen === 'menu' && <ReadingGuide />}
+      {screen === 'menu' && <ReadingGuide lesson={lesson} />}
     </main>
   )
 }

@@ -3,30 +3,24 @@ import { ArrowLeft, RotateCcw, Trophy } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { QuestionCard } from '@/components/QuestionCard'
-import { buildQuestion, type Question } from '@/engine/quiz'
+import type { Lesson } from '@/data/lessons'
+import { nextQuiz } from '@/engine/quiz'
 import { loadSettings } from '@/engine/settings'
 import { getSummary, recordSprintScore } from '@/engine/stats'
 
 const SPRINT_SECONDS = 60
 const FEEDBACK_MS = 700
-const RECENT_LIMIT = 12
 
-export function Sprint({ onExit }: { onExit: () => void }) {
+export function Sprint({ lesson, onExit }: { lesson?: Lesson; onExit: () => void }) {
   const hideAnswers = useRef(loadSettings().hideAnswers).current
-  const recent = useRef<string[]>([])
-  const [question, setQuestion] = useState<Question>(() => nextQuestion())
+  const [quiz, setQuiz] = useState(() => nextQuiz(lesson))
+  const { question } = quiz
   const [score, setScore] = useState(0)
   const [secondsLeft, setSecondsLeft] = useState(SPRINT_SECONDS)
   const [finished, setFinished] = useState(false)
   const [result, setResult] = useState({ best: 0, isNewBest: false })
   const resultRef = useRef<HTMLHeadingElement>(null)
-
-  function nextQuestion(): Question {
-    const q = buildQuestion(new Set(recent.current))
-    recent.current.push(q.word.kana)
-    if (recent.current.length > RECENT_LIMIT) recent.current.shift()
-    return q
-  }
+  const advanceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   // Countdown: when it hits zero, record the score and show results.
   // scoreRef avoids restarting the timer on every answer.
@@ -39,8 +33,9 @@ export function Sprint({ onExit }: { onExit: () => void }) {
       setSecondsLeft(Math.max(0, left))
       if (left <= 0) {
         clearInterval(ticker)
-        const previousBest = getSummary().sprintBest
-        recordSprintScore(scoreRef.current)
+        clearTimeout(advanceTimer.current)
+        const previousBest = getSummary(lesson?.slug).sprintBest
+        recordSprintScore(scoreRef.current, lesson?.slug)
         setResult({
           best: Math.max(previousBest, scoreRef.current),
           isNewBest: scoreRef.current > previousBest,
@@ -48,11 +43,11 @@ export function Sprint({ onExit }: { onExit: () => void }) {
         setFinished(true)
       }
     }, 100)
-    return () => clearInterval(ticker)
-  }, [])
-
-  const advanceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  useEffect(() => () => clearTimeout(advanceTimer.current), [])
+    return () => {
+      clearInterval(ticker)
+      clearTimeout(advanceTimer.current)
+    }
+  }, [lesson])
 
   useEffect(() => {
     if (finished) resultRef.current?.focus({ preventScroll: true })
@@ -89,10 +84,9 @@ export function Sprint({ onExit }: { onExit: () => void }) {
           size="lg"
           className="mt-2 gap-2"
           onClick={() => {
-            recent.current = []
             setScore(0)
             setSecondsLeft(SPRINT_SECONDS)
-            setQuestion(nextQuestion())
+            setQuiz(nextQuiz(lesson))
             setFinished(false)
           }}
         >
@@ -121,10 +115,11 @@ export function Sprint({ onExit }: { onExit: () => void }) {
       <QuestionCard
         key={question.word.kana}
         question={question}
+        pairDrill={!!lesson?.pair}
         hideAnswers={hideAnswers}
         onAnswered={(correct) => {
           if (correct) setScore((s) => s + 1)
-          advanceTimer.current = setTimeout(() => setQuestion(nextQuestion()), FEEDBACK_MS)
+          advanceTimer.current = setTimeout(() => setQuiz(nextQuiz(lesson, quiz)), FEEDBACK_MS)
         }}
       />
     </div>

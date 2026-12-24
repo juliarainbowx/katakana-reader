@@ -9,6 +9,7 @@ interface SaveData {
   chars: Record<string, CharStat>
   totalAnswered: number
   sprintBest: number
+  lessonBests?: Record<string, number>
   streak: number
   lastPracticeDay: string // YYYY-MM-DD local
 }
@@ -50,7 +51,7 @@ export function getCharStat(char: string): CharStat | undefined {
   return data.chars[char]
 }
 
-/** Record an answer for a word: credits every base character it contains. */
+/** Pass just the tested kana for identification, or the entire word for meaning. */
 export function recordAnswer(kana: string, correct: boolean) {
   for (const ch of baseCharsOf(kana)) {
     const s = (data.chars[ch] ??= { attempts: 0, misses: 0 })
@@ -67,19 +68,21 @@ export function recordAnswer(kana: string, correct: boolean) {
   persist()
 }
 
-export function recordSprintScore(score: number) {
-  if (score > data.sprintBest) {
-    data.sprintBest = score
-    persist()
-  }
+export function recordSprintScore(score: number, slug?: string) {
+  if (score <= getSummary(slug).sprintBest) return
+  if (slug) {
+    data.lessonBests ??= {}
+    data.lessonBests[slug] = score
+  } else data.sprintBest = score
+  persist()
 }
 
-export function getSummary() {
+export function getSummary(slug?: string) {
   // Streak shows 0 if the chain is broken (last practice before yesterday).
   const active = data.lastPracticeDay === today() || data.lastPracticeDay === yesterday()
   return {
     totalAnswered: data.totalAnswered,
-    sprintBest: data.sprintBest,
+    sprintBest: slug ? data.lessonBests?.[slug] ?? 0 : data.sprintBest,
     streak: active ? data.streak : 0,
   }
 }

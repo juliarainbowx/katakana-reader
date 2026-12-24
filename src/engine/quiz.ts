@@ -1,10 +1,14 @@
 import { WORDS, type Word } from '../data/words'
+import { KANA_ROMAJI } from '../data/kana'
+import type { Lesson } from '../data/lessons'
 import { pickWord } from './selector'
 
 export interface Question {
   word: Word
-  options: string[] // four English meanings, shuffled
+  options: string[]
   answerIndex: number
+  // Only character questions underline a single kana within the word.
+  targetIndex?: number
 }
 
 function shuffle<T>(arr: T[]): T[] {
@@ -19,8 +23,8 @@ function shuffle<T>(arr: T[]): T[] {
 // Distractors that are easy to confuse with the answer make the choice a real
 // reading test instead of a process of elimination: prefer words of similar
 // kana length and words sharing the first character.
-function pickDistractors(word: Word): string[] {
-  const others = WORDS.filter((w) => w.en !== word.en)
+function pickDistractors(word: Word, words: Word[]): string[] {
+  const others = words.filter((w) => w.en !== word.en)
   const scored = others.map((w) => {
     let score = Math.random()
     if (Math.abs(w.kana.length - word.kana.length) <= 1) score += 1
@@ -31,8 +35,33 @@ function pickDistractors(word: Word): string[] {
   return scored.slice(0, 3).map((s) => s.w.en)
 }
 
-export function buildQuestion(exclude?: Set<string>): Question {
-  const word = pickWord(exclude)
-  const options = shuffle([word.en, ...pickDistractors(word)])
-  return { word, options, answerIndex: options.indexOf(word.en) }
+interface Quiz {
+  question: Question
+  recent: string[]
+}
+
+// Practice and Sprint alternate character and meaning questions on pair pages.
+// Starting without a previous quiz resets both the sequence and recent words.
+export function nextQuiz(lesson?: Lesson, previous?: Quiz): Quiz {
+  const words = lesson?.words ?? WORDS
+  const pair = lesson?.pair
+  const recent = previous?.recent ?? []
+  // Pick the character first so the many words with ン don't crowd out ソ.
+  const target = pair?.[Math.floor(Math.random() * 2)]
+  const pool = target ? words.filter((w) => w.kana.includes(target)) : words
+  const word = pickWord(pool, new Set(recent))
+
+  let question: Question
+  if (pair && target && previous?.question.targetIndex === undefined) {
+    question = {
+      word,
+      targetIndex: word.kana.indexOf(target),
+      options: pair.map((ch) => KANA_ROMAJI[ch]),
+      answerIndex: pair.indexOf(target),
+    }
+  } else {
+    const options = shuffle([word.en, ...pickDistractors(word, words)])
+    question = { word, options, answerIndex: options.indexOf(word.en) }
+  }
+  return { question, recent: [...recent, word.kana].slice(-12) }
 }

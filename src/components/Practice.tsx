@@ -2,15 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { QuestionCard } from '@/components/QuestionCard'
-import { buildQuestion, type Question } from '@/engine/quiz'
+import type { Lesson } from '@/data/lessons'
+import { nextQuiz } from '@/engine/quiz'
 import { loadSettings } from '@/engine/settings'
 
-const RECENT_LIMIT = 12
-
-export function Practice({ onExit }: { onExit: () => void }) {
+export function Practice({ lesson, onExit }: { lesson?: Lesson; onExit: () => void }) {
   const hideAnswers = useRef(loadSettings().hideAnswers).current
-  const recent = useRef<string[]>([])
-  const [question, setQuestion] = useState<Question>(() => nextQuestion())
+  const [quiz, setQuiz] = useState(() => nextQuiz(lesson))
+  const { question } = quiz
   const [answered, setAnswered] = useState(false)
   const [score, setScore] = useState({ right: 0, total: 0 })
   const nextRef = useRef<HTMLButtonElement>(null)
@@ -20,16 +19,9 @@ export function Practice({ onExit }: { onExit: () => void }) {
     if (answered) nextRef.current?.focus({ preventScroll: true })
   }, [answered])
 
-  function nextQuestion(): Question {
-    const q = buildQuestion(new Set(recent.current))
-    recent.current.push(q.word.kana)
-    if (recent.current.length > RECENT_LIMIT) recent.current.shift()
-    return q
-  }
-
   function advance() {
     setAnswered(false)
-    setQuestion(nextQuestion())
+    setQuiz(nextQuiz(lesson, quiz))
   }
 
   useEffect(() => {
@@ -60,6 +52,7 @@ export function Practice({ onExit }: { onExit: () => void }) {
       <QuestionCard
         key={question.word.kana}
         question={question}
+        pairDrill={!!lesson?.pair}
         hideAnswers={hideAnswers}
         onAnswered={(correct) => {
           setAnswered(true)

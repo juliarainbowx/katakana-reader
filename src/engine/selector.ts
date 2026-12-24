@@ -1,5 +1,5 @@
 import { baseCharsOf } from '../data/kana'
-import { WORDS, type Word } from '../data/words'
+import type { Word } from '../data/words'
 import { getCharStat } from './stats'
 
 // Weight per character: how much this character "needs" practice.
@@ -34,9 +34,9 @@ function wordScore(word: Word): number {
  * Weighted-random pick biased toward words with weak/unseen characters.
  * `exclude` avoids immediate repeats within a session.
  */
-export function pickWord(exclude: Set<string> = new Set()): Word {
-  const pool = WORDS.filter((w) => !exclude.has(w.kana))
-  const candidates = pool.length > 0 ? pool : WORDS
+export function pickWord(words: Word[], exclude: Set<string>): Word {
+  const pool = words.filter((w) => !exclude.has(w.kana))
+  const candidates = pool.length > 0 ? pool : words
   const scores = candidates.map(wordScore)
   let total = scores.reduce((a, b) => a + b, 0)
   let r = Math.random() * total

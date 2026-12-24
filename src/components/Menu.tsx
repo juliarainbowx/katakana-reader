@@ -1,11 +1,13 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { Eye, EyeOff, Flame, Timer, Zap, BarChart3, BookOpen } from 'lucide-react'
+import { ArrowLeft, Eye, EyeOff, Flame, Timer, Zap, BarChart3, BookOpen } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
 import { WORDS } from '@/data/words'
+import { KANA_ROMAJI } from '@/data/kana'
+import { basePath, homePath, type Lesson } from '@/data/lessons'
 import { loadSettings, saveSettings } from '@/engine/settings'
 import { getSummary } from '@/engine/stats'
 import type { Screen } from '@/App'
@@ -13,7 +15,38 @@ import type { Screen } from '@/App'
 const STREAK_SEEN_KEY = 'katakana-reader-streak-seen-v1'
 const subscribe = () => () => {}
 
-export function Menu({ onNavigate }: { onNavigate: (s: Screen) => void }) {
+function MenuHeading({ lesson }: { lesson?: Lesson }) {
+  if (lesson?.pair) {
+    return (
+      <div className="space-y-3">
+        <h1 className="flex items-start justify-center gap-6">
+          {lesson.pair.map((ch, index) => (
+            <span key={ch} className="contents">
+              {index === 1 && <span className="self-start pt-5 text-muted-foreground">vs</span>}
+              <span className="flex flex-col items-center gap-1">
+                <span lang="ja" className="font-kana text-6xl font-semibold">{ch}</span>
+                <span className="font-medium text-brand">{KANA_ROMAJI[ch]}</span>
+              </span>
+            </span>
+          ))}
+        </h1>
+        <p className="text-muted-foreground">Spot the kana. Read the word.</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-1">
+      <img src={`${basePath}icon-192.png`} alt="" width={72} height={72} className="mx-auto mb-3 size-18 rounded-[22%]" />
+      <h1 className="text-3xl font-bold tracking-tight">{lesson ? 'Beginner katakana' : 'Katakana Reader'}</h1>
+      <p className="text-muted-foreground">
+        {lesson ? 'Two or three basic kana per word.' : 'Read real words. Get fast.'}
+      </p>
+    </div>
+  )
+}
+
+export function Menu({ lesson, onNavigate }: { lesson?: Lesson; onNavigate: (s: Screen) => void }) {
   // Match the static menu during hydration, then show this device's saved data.
   const ready = useSyncExternalStore(subscribe, () => true, () => false)
   const [hidden, setHideAnswers] = useState(() => !import.meta.env.SSR && loadSettings().hideAnswers)
@@ -32,17 +65,7 @@ export function Menu({ onNavigate }: { onNavigate: (s: Screen) => void }) {
 
   return (
     <div className="flex flex-col items-center gap-6 pt-10 text-center md:pt-0">
-      <div className="space-y-1">
-        <img
-          src={`${import.meta.env.BASE_URL}icon-192.png`}
-          alt=""
-          width={72}
-          height={72}
-          className="mx-auto mb-3 size-18 rounded-[22%]"
-        />
-        <h1 className="text-3xl font-bold tracking-tight">Katakana Reader</h1>
-        <p className="text-muted-foreground">Read real words. Get fast.</p>
-      </div>
+      <MenuHeading lesson={lesson} />
 
       {ready && streak > 0 && (
         <Badge
@@ -104,12 +127,21 @@ export function Menu({ onNavigate }: { onNavigate: (s: Screen) => void }) {
 
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Timer className="size-3.5" />
-        {WORDS.length} words · {ready ? totalAnswered : 0} read so far
+        {lesson ? `${lesson.words.length} words · Progress saved on this device` : (
+          <>{WORDS.length} words · {ready ? totalAnswered : 0} read so far</>
+        )}
       </p>
 
-      <Button size="lg" variant="ghost" className="gap-2" onClick={() => onNavigate('stats')}>
-        <BarChart3 className="size-4" /> Stats
-      </Button>
+      <div className="flex items-center gap-2">
+        {lesson && (
+          <Button size="lg" variant="ghost" asChild>
+            <a href={homePath}><ArrowLeft /> All katakana</a>
+          </Button>
+        )}
+        <Button size="lg" variant="ghost" className="gap-2" onClick={() => onNavigate('stats')}>
+          <BarChart3 className="size-4" /> Stats
+        </Button>
+      </div>
     </div>
   )
 }

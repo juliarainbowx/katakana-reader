@@ -32,9 +32,17 @@ Turn on **Hide answers until ready** to sound out each word before seeing the ch
 Press <kbd>Space</kbd> or <kbd>Enter</kbd> to reveal them, then <kbd>1</kbd>–<kbd>4</kbd> to answer.
 In Practice, press <kbd>Space</kbd> or <kbd>Enter</kbd> again for the next word. Sprint advances automatically.
 
-Both modes favor words containing characters you often miss. Each answer counts toward every base character in the word.
+Both modes favor words containing characters you often miss. A meaning question counts toward every base character in the word.
 For example, **シャツ** counts toward シ, ヤ (the full-size form of ャ), and ツ.
 
+### Focused practice
+
+Scroll past the reading guide to practice **Beginner words**, **シ vs ツ**, or **ソ vs ン**.
+Beginner words use two or three basic katakana. The pair quizzes alternate between naming
+the underlined character and choosing the meaning of a word. Only the underlined character
+counts toward accuracy on a character question.
+
+Your streak and accuracy carry across all four word sets. Each set has its own Sprint record.
 The app saves your progress and settings in your browser. Clearing site data resets them.
 
 ## Run locally
@@ -53,6 +61,7 @@ Open [localhost:5173/katakana-reader/](http://localhost:5173/katakana-reader/) o
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Start the development server. |
+| `npm test` | Check the lesson URLs, word lists, and quiz questions. |
 | `npm run build` | Type-check the app and build it into `dist/`. |
 | `npm run preview` | Serve the production build locally. |
 
@@ -63,7 +72,7 @@ The [React screens](src/components/) share a [TypeScript quiz engine](src/engine
 To add a word, follow the format of `['シャツ', 'shatsu', 'shirt']` in the [word list](src/data/words.ts).
 Each katakana spelling and each English meaning must be unique. The app checks both when it loads the list.
 
-Before submitting a change, run `npm run build` and try both modes locally.
+Before submitting a change, run `npm test` and `npm run build`, then try both modes locally.
 Pushes to `main` trigger the [deployment workflow](.github/workflows/deploy.yml).
 
 ## License

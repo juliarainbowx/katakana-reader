@@ -23,13 +23,15 @@ Vite builds for the root path by default, which references assets from `/`
 build sub-path-aware:
 
 - `vite.config.ts` sets `base: '/katakana-reader/'` — prefixes all built JS/CSS/asset URLs.
-- `index.html` references public assets via the `%BASE_URL%` placeholder (Vite substitutes
-  the base at build time).
+- Vite prefixes the root-relative asset paths in `index.html` at build time.
 - `public/manifest.webmanifest` hardcodes `/katakana-reader/` in `start_url`, `scope`, and
   the icon `src` — files in `public/` are copied verbatim and are NOT rewritten by Vite.
 
-The app navigates via React state (no router / URL routes), so there are **no deep links**
-and **no SPA-fallback rewrites** to configure. `localStorage` keys (`katakana-reader-v1`,
+The homepage and the three focused practice pages each have an `index.html`.
+The parent site's `next.config.ts` rewrites their clean URLs to those files.
+When adding a new lesson in `src/data/lessons.ts`, add its URL to the parent
+site's rewrites and `app/sitemap.xml`. Practice, Sprint, and Stats use React
+state within each page. `localStorage` keys (`katakana-reader-v1`,
 `katakana-reader-settings-v1`) are origin-scoped and namespaced — they coexist with the
 main site safely.
 
@@ -41,7 +43,7 @@ main site safely.
    npm run build
    ```
 
-   The `postbuild` step renders the menu and reading guide into `dist/index.html`.
+   The `postbuild` step renders each menu, reading guide, and page's search metadata.
    Only `dist/` is deployed. The temporary server bundle stays in `.prerender/`.
 
 2. **Copy** the *contents* of `dist/` into the main yuliko.net Vercel project, inside a
@@ -53,6 +55,9 @@ main site safely.
 
    ```
    <main-site>/public/katakana-reader/index.html
+   <main-site>/public/katakana-reader/beginners/index.html
+   <main-site>/public/katakana-reader/shi-vs-tsu/index.html
+   <main-site>/public/katakana-reader/so-vs-n/index.html
    <main-site>/public/katakana-reader/assets/…
    <main-site>/public/katakana-reader/favicon.ico
    <main-site>/public/katakana-reader/apple-touch-icon.png
@@ -69,11 +74,12 @@ main site safely.
 
 ```
 npm run build
-npm run preview   # serves at http://localhost:5173/katakana-reader/
+npm run preview   # serves at http://localhost:4173/katakana-reader/ by default
 ```
 
 Open the printed URL and confirm:
 - page source contains the menu and reading guide before JavaScript runs,
+- each lesson link opens directly with its own title and canonical URL,
 - page renders with no 404s for JS/CSS (Network tab),
 - `manifest.webmanifest`, `favicon.ico`, `apple-touch-icon.png`, and the manifest icons return 200,
 - DevTools → Application → Manifest shows `scope`/`start_url` = `/katakana-reader/` with no

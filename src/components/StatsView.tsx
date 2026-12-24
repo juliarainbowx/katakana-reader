@@ -3,6 +3,7 @@ import { ArrowLeft, BookOpen, Flame, Zap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { KANA_GRID, KANA_ROMAJI } from '@/data/kana'
+import type { Lesson } from '@/data/lessons'
 import { getCharStat, getSummary } from '@/engine/stats'
 
 // Human-readable accuracy line for a single character (works on touch — no hover).
@@ -23,8 +24,8 @@ function cellColor(attempts: number, misses: number): string | undefined {
   return `oklch(0.74 0.14 ${25 + acc * 120})`
 }
 
-export function StatsView({ onExit, onPractice }: { onExit: () => void; onPractice: () => void }) {
-  const { totalAnswered, sprintBest, streak } = getSummary()
+export function StatsView({ lesson, onExit, onPractice }: { lesson?: Lesson; onExit: () => void; onPractice: () => void }) {
+  const { totalAnswered, sprintBest, streak } = getSummary(lesson?.slug)
   const [selected, setSelected] = useState<string | null>(null)
 
   const chips = [
@@ -55,6 +56,11 @@ export function StatsView({ onExit, onPractice }: { onExit: () => void; onPracti
         ))}
       </div>
 
+      {lesson && (
+        <p className="text-center text-xs text-muted-foreground">
+          Sprint best for {lesson.label}. All other stats are shared.
+        </p>
+      )}
       <h2 className="text-center font-semibold">Character accuracy</h2>
 
       {totalAnswered === 0 && (
